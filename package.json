@@ -1,0 +1,6 @@
+{
+  "name": "fpl-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CORS proxy for the Fantasy Premier League API, deployed as a Vercel serverless function."
+}

@@ -46,13 +46,26 @@ export default async function handler(req, res) {
     return;
   }
 
-  const { path } = req.query; // array of path segments from [...path]
-  if (!path || path.length === 0) {
+  const { path } = req.query; // array of path segments from [...path], when Vercel populates it
+  let segments = Array.isArray(path) ? path : typeof path === "string" ? [path] : [];
+
+  // Fallback: some deployments (notably "No framework detected" projects) don't
+  // reliably populate req.query.path for catch-all routes. Parse it straight
+  // from the request URL instead, which always works regardless of preset.
+  if (segments.length === 0 && req.url) {
+    const pathname = req.url.split("?")[0];
+    const match = pathname.match(/\/api\/fpl\/(.+)$/);
+    if (match) {
+      segments = match[1].split("/").filter(Boolean);
+    }
+  }
+
+  if (segments.length === 0) {
     res.status(400).json({ error: "Missing FPL API path, e.g. /api/fpl/bootstrap-static/" });
     return;
   }
 
-  const targetPath = Array.isArray(path) ? path.join("/") : path;
+  const targetPath = segments.join("/");
   const targetUrl = `${FPL_BASE}/${targetPath}/`;
 
   try {
